@@ -10,6 +10,7 @@ The plugins HikariSub's own team writes for [HikariSub](https://github.com/altqx
 | Keyframe generator | `hikarisub.keyframe-generator` | Finds the video's scene changes and makes keyframes from them. In progress ([#1094](https://github.com/altqx/hikari/issues/1094)). |
 | Git line marks | `hikarisub.git-line-marks` | Marks the Lines added, changed or removed since a git branch, tag or commit, and refreshes after each save. In progress ([#1095](https://github.com/altqx/hikari/issues/1095)). |
 | ASS tags | `hikarisub.ass-tags` | Completes `\fad(` lengths and `\fn` fonts in the line editor and explains the tag under the pointer. In progress ([#1227](https://github.com/altqx/hikari/issues/1227)). |
+| Typos | `hikarisub.typos` | Marks common misspellings in the text and translation with [typos-lsp](https://github.com/tekumara/typos-lsp) and offers the correction as a quick fix. In progress ([#1227](https://github.com/altqx/hikari/issues/1227)). |
 
 ## Layout
 
