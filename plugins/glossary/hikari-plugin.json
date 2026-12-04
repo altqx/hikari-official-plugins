@@ -19,8 +19,10 @@
     "settings": [
       {"id": "terms", "title": "Glossary", "type": "list", "default": [], "maxItems": 256,
        "description": "One term per row: the term to avoid, then → (or ->) and the term to use, such as “e-mail → email”. A term alone is flagged with no fix."},
-      {"id": "severity", "title": "Show uses as", "type": "choice", "options": ["Error", "Warning", "Information", "Hint"],
-       "default": "Warning"},
+      {"id": "severity", "title": "Show uses as", "type": "choice",
+       "options": [{"value": "error", "title": "Error"}, {"value": "warning", "title": "Warning"},
+                   {"value": "info", "title": "Information"}, {"value": "hint", "title": "Hint"}],
+       "default": "warning"},
       {"id": "match-case", "title": "Match case", "type": "boolean", "default": false,
        "description": "Off: “E-mail” and “e-mail” both match “e-mail”."}
     ]

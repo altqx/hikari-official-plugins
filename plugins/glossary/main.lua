@@ -1,15 +1,16 @@
 local check = require "glossary.check"
 
 local t = hikari.i18n.t
-local SEVERITY = {Error = "error", Warning = "warning", Information = "info", Hint = "hint"}
+local SEVERITIES = {error = true, warning = true, info = true, hint = true}
 local MOST = 20000
 local PAGE = 5000
 
 local checked = {}
 
 local function settings()
+    local severity = hikari.settings.get("severity")
     return check.rules(hikari.settings.get("terms")), hikari.settings.get("match-case"),
-        SEVERITY[hikari.settings.get("severity")] or "warning"
+        SEVERITIES[severity] and severity or "warning"
 end
 
 local function read_lines(document)
@@ -78,6 +79,6 @@ hikari.events.on("documents.changed", function(e)
     end
 end)
 
-pcall(hikari.events.on, "plugin_settings.changed", check_all)
+hikari.events.on("plugin_settings.changed", check_all)
 
 check_all()
