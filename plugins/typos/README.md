@@ -11,7 +11,6 @@ typos looks for known misspellings, not for every word a dictionary lacks, so it
 
 ## Needs
 
-- **HikariSub 0.1.0-beta.6 or later.** It uses the language servers and quick fixes that beta.6 brings.
 - **Runs a program.** HikariSub downloads typos-lsp 0.1.58 for your computer from its GitHub release when you install the plugin, checks it against the hash in the manifest, and runs it in HikariSub's sandbox.
 - **No internet when it runs.** typos-lsp gets no network access; your subtitles never leave your computer.
 
