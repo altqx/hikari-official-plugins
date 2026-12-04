@@ -12,12 +12,12 @@ runs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       with:
         repository: altqx/hikari-plugins
-        ref: 352610c5058e0bddafb03c151f9cd2fb7bfd8d2d
+        ref: cbc18a4a9e8b41c31375a63e31bc2dac32a0135c
         path: .registry
     - shell: bash
       run: |
         pip install -r .registry/requirements.txt
         curl -fsSL -o "$RUNNER_TEMP/hikari-plugin.schema.json" \
-          https://raw.githubusercontent.com/altqx/hikari/b364de77ed02e1934ab76b09e73fea3bcf5aa20b/docs/schemas/hikari-plugin.schema.json
+          https://raw.githubusercontent.com/altqx/hikari/c0a3032e07461d945cd746489362e8efdff89337/docs/schemas/hikari-plugin.schema.json
         echo "HIKARI_PLUGIN_SCHEMA=$RUNNER_TEMP/hikari-plugin.schema.json" >> "$GITHUB_ENV"
         echo "PYTHONPATH=$GITHUB_WORKSPACE/.registry" >> "$GITHUB_ENV"
