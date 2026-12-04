@@ -10,4 +10,6 @@ The list opens as you type `(` or `n` inside an override block, or on Ctrl+Space
 
 ## Needs
 
+Needs HikariSub 0.1.0-beta.6 or later, for the line editor's plugin completions and hovers.
+
 No permissions. The plugin reads the Line you're editing and the file's Styles; it never changes anything you don't pick from the list.

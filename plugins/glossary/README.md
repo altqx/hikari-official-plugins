@@ -18,4 +18,6 @@ The plugin checks again whenever a file changes or opens, and on **Check the glo
 
 ## Needs
 
+Needs HikariSub 0.1.0-beta.6 or later, for the Problems list and its quick fixes.
+
 No permissions. The plugin reads the open files' Lines and sets problems on them; it never changes a Line unless you choose a quick fix.
