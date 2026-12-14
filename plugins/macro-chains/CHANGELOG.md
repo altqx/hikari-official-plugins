@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+- Ported from LuaJIT to a Rust WebAssembly Component (`wasm32-wasip2`, `plugin.wasm`) with full feature and test parity.
+
 ## 1.0.1
 
 - The README no longer names a minimum HikariSub version.

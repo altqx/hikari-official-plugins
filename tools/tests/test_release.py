@@ -136,6 +136,24 @@ class ReleaseTools(unittest.TestCase):
         with self.assertRaisesRegex(release.ReleaseError, "tests failed"):
             release.run_tests(self.sample(), os.environ.get("LUAJIT", "luajit"))
 
+    def test_wasm_plugin_leaves_out_rust_sources_and_packs_built_wasm(self):
+        folder = self.sample()
+        shutil.rmtree(folder / "tests")
+        shutil.rmtree(folder / "lua")
+        (folder / "main.lua").unlink()
+        (folder / "Cargo.toml").write_text('[package]\nname = "hikari-plugin-sample"\n')
+        (folder / "src").mkdir()
+        (folder / "src" / "lib.rs").write_text("pub fn ok() {}\n")
+        manifest = json.loads((folder / "hikari-plugin.json").read_text())
+        del manifest["main"]
+        manifest["wasm"] = "plugin.wasm"
+        manifest["version"] = "2.0.0"
+        (folder / "hikari-plugin.json").write_text(json.dumps(manifest))
+        with mock.patch.object(release, "build_wasm", return_value=b"\x00asm\x01\x00\x00\x00"):
+            target = release.build(folder, self.tmp / "dist")
+        self.assertEqual(target.name, "hikarisub.sample-2.0.0.hikariplugin")
+        self.assertEqual(sorted(zipfile.ZipFile(target).namelist()), ["README.md", "hikari-plugin.json", "plugin.wasm"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -16,8 +16,10 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGINS = ROOT / "plugins"
 HANDLE = "hikarisub."
 PUBLIC_KEY = ROOT / "keys" / "hikarisub.pub"
-LEFT_OUT = ("tests/", "CHANGELOG.md")
+LEFT_OUT_PREFIXES = ("tests/", "src/", "target/")
+LEFT_OUT_FILES = {"CHANGELOG.md", "Cargo.toml", "Cargo.lock"}
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
+WASM_TARGET = "wasm32-wasip2"
 APP_SCHEMA_URL = "https://raw.githubusercontent.com/altqx/hikari/main/docs/schemas/hikari-plugin.schema.json"
 
 
@@ -45,6 +47,33 @@ def validate_against_app(manifest: dict) -> None:
         raise ReleaseError(f"manifest: {where}: {errors[0].message}")
 
 
+def is_wasm_plugin(folder: Path, manifest: dict) -> bool:
+    return isinstance(manifest.get("wasm"), str) and (folder / "Cargo.toml").is_file()
+
+
+def crate_name(folder: Path) -> str:
+    text = (folder / "Cargo.toml").read_text(encoding="utf-8")
+    match = re.search(r'^name\s*=\s*"([^"]+)"', text, re.M)
+    if not match:
+        raise ReleaseError(f"{folder.name}: Cargo.toml has no package name")
+    return match.group(1)
+
+
+def build_wasm(folder: Path) -> bytes:
+    pkg = crate_name(folder)
+    result = subprocess.run(
+        ["cargo", "build", "--release", "--locked", "--target", WASM_TARGET, "-p", pkg],
+        cwd=ROOT,
+    )
+    if result.returncode != 0:
+        raise ReleaseError(f"{folder.name}: cargo build --target {WASM_TARGET} failed")
+    target_dir = Path(os.environ.get("CARGO_TARGET_DIR") or (ROOT / "target"))
+    wasm_file = target_dir / WASM_TARGET / "release" / f"{pkg.replace('-', '_')}.wasm"
+    if not wasm_file.is_file():
+        raise ReleaseError(f"{folder.name}: built wasm not found at {wasm_file}")
+    return wasm_file.read_bytes()
+
+
 def check_layout(folder: Path) -> dict:
     manifest = manifest_of(folder)
     validate_against_app(manifest)
@@ -55,7 +84,10 @@ def check_layout(folder: Path) -> dict:
         raise ReleaseError(f"{folder.name}: the folder must be named {pid.removeprefix(HANDLE)}, after the id")
     if manifest.get("publicKey") != minisign_line(PUBLIC_KEY):
         raise ReleaseError(f"{folder.name}: publicKey must be the key in keys/hikarisub.pub")
-    if not (folder / "tests" / "run.lua").is_file():
+    if is_wasm_plugin(folder, manifest):
+        if not (folder / "src" / "lib.rs").is_file():
+            raise ReleaseError(f"{folder.name}: no src/lib.rs")
+    elif not (folder / "tests" / "run.lua").is_file():
         raise ReleaseError(f"{folder.name}: no tests/run.lua")
     return manifest
 
@@ -69,7 +101,7 @@ def packaged_files(folder: Path) -> list[str]:
     for path in sorted(folder.rglob("*")):
         rel = path.relative_to(folder).as_posix()
         if path.is_file() and not any(part.startswith(".") for part in rel.split("/")) \
-                and not rel.startswith(LEFT_OUT[0]) and rel != LEFT_OUT[1]:
+                and not rel.startswith(LEFT_OUT_PREFIXES) and rel not in LEFT_OUT_FILES:
             names.append(rel)
     return names
 
@@ -78,18 +110,26 @@ def build(folder: Path, out: Path) -> Path:
     manifest = check_layout(folder)
     out.mkdir(parents=True, exist_ok=True)
     target = out / f"{manifest['id']}-{manifest['version']}.hikariplugin"
+    entries: dict[str, bytes] = {name: (folder / name).read_bytes() for name in packaged_files(folder)}
+    if is_wasm_plugin(folder, manifest):
+        entries[manifest["wasm"]] = build_wasm(folder)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
-        for name in packaged_files(folder):
+        for name in sorted(entries):
             info = zipfile.ZipInfo(name, ZIP_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            z.writestr(info, (folder / name).read_bytes())
+            z.writestr(info, entries[name])
     package.open_package(target.read_bytes(), manifest["api"])
     return target
 
 
 def run_tests(folder: Path, luajit: str) -> None:
-    result = subprocess.run([luajit, "tests/run.lua"], cwd=folder)
+    manifest = manifest_of(folder)
+    if is_wasm_plugin(folder, manifest):
+        pkg = crate_name(folder)
+        result = subprocess.run(["cargo", "test", "--locked", "-p", pkg], cwd=ROOT)
+    else:
+        result = subprocess.run([luajit, "tests/run.lua"], cwd=folder)
     if result.returncode != 0:
         raise ReleaseError(f"{folder.name}: tests failed")
 

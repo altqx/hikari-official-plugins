@@ -19,23 +19,24 @@ Each plugin lives in `plugins/<name>/`, where `<name>` is its id without `hikari
 
 ```
 plugins/macro-chains/
-  hikari-plugin.json   the manifest
-  main.lua             the manifest's main
-  lua/                 modules for require
+  hikari-plugin.json   the manifest ("wasm": "plugin.wasm")
+  Cargo.toml           Rust crate compiled to wasm32-wasip2
+  src/                 Rust source and unit tests
   README.md            shown in the marketplace and the plugin manager
   CHANGELOG.md         one "## <version>" section per release
-  tests/run.lua        the plugin's tests, run with LuaJIT from the plugin's folder
 ```
 
-The package holds everything except `tests/`, `CHANGELOG.md` and dotfiles. The manifest's `publicKey` is the key in [`keys/hikarisub.pub`](keys/hikarisub.pub) (C399EBCEA48BCB30).
+Code plugins compile to WebAssembly Component Model (`wasm32-wasip2`) binaries against [`sdk/wit/hikari-plugin.wit`](sdk/wit/hikari-plugin.wit) and are packed as `plugin.wasm` inside the `.hikariplugin` zip. Pure-manifest program plugins (such as `typos`) have no Rust crate and keep `tests/run.lua`.
+
+The package holds everything except `src/`, `tests/`, `target/`, `Cargo.toml`, `Cargo.lock`, `CHANGELOG.md` and dotfiles. The manifest's `publicKey` is the key in [`keys/hikarisub.pub`](keys/hikarisub.pub) (C399EBCEA48BCB30).
 
 ## Checks
 
 CI runs on every pull request. For each plugin it:
 
 - checks the manifest against HikariSub's [manifest schema](https://github.com/altqx/hikari/blob/main/docs/schemas/hikari-plugin.schema.json) and the layout above;
-- builds the package and runs the registry's own package checks ([`check-package`](https://github.com/altqx/hikari-plugins#for-authors));
-- runs `tests/run.lua` with LuaJIT, the runtime HikariSub's plugin helper uses.
+- compiles the `wasm32-wasip2` component (for WASM plugins), builds the `.hikariplugin` package, and runs the registry's own package checks ([`check-package`](https://github.com/altqx/hikari-plugins#for-authors));
+- runs `cargo test --locked` (for WASM plugins) or `tests/run.lua` with LuaJIT (for manifest-only plugins).
 
 Locally:
 

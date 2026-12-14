@@ -4,3 +4,5 @@ signed/
 __pycache__/
 *.hikariplugin
 *.minisig
+
+target/

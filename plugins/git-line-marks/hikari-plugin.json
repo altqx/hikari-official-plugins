@@ -1,9 +1,9 @@
 {
   "id": "hikarisub.git-line-marks",
   "name": "Git line marks",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "api": 1,
-  "main": "main.lua",
+  "wasm": "plugin.wasm",
   "tier": "restricted",
   "authors": ["altqx"],
   "summary": "Marks the Lines added, changed or removed since a git branch, tag or commit.",
