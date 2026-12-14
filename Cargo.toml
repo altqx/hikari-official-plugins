@@ -8,6 +8,7 @@ members = [
     "plugins/glossary",
     "plugins/keyframe-generator",
     "plugins/macro-chains",
+    "plugins/vale",
 ]
 
 [workspace.package]
