@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0
+
+- Ported to WebAssembly (`wasm32-wasip2`).
+
 ## 1.0.1
 
 - The README no longer names a minimum HikariSub version.
