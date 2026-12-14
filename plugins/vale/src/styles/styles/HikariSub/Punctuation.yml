@@ -1,0 +1,8 @@
+extends: existence
+message: "'%s' repeats a punctuation mark."
+level: warning
+nonword: true
+tokens:
+  - '!{2,}'
+  - '\?{2,}'
+  - '\.{4,}'

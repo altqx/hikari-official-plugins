@@ -1,0 +1,6 @@
+extends: existence
+message: "Put a space after the comma or semicolon."
+level: warning
+nonword: true
+tokens:
+  - '\p{L}[,;]\p{L}'

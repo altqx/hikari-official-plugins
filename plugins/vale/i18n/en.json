@@ -1,0 +1,6 @@
+{
+  "failed": "Vale couldn't check the subtitles: %1",
+  "config-path": "“%1” isn't a path inside the Vale folder.",
+  "styles-outside": "The StylesPath in “%1” must be a folder inside the Vale folder.",
+  "too-many-files": "The styles folder holds more than %1 files."
+}

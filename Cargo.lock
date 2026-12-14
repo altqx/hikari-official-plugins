@@ -105,6 +105,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hikari-plugin-vale"
+version = "1.0.0"
+dependencies = [
+ "hikari-plugin-api",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "id-arena"
 version = "2.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
