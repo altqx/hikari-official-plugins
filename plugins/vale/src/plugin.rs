@@ -14,8 +14,6 @@ const MOST: usize = 20_000;
 const STDIN_CHUNK: usize = 2 * 1024 * 1024;
 const RUN_TIMEOUT_MS: u64 = 120_000;
 const CACHE_MOST: usize = 100_000;
-const COPY_MOST: usize = 2_000;
-const COPY_DEPTH: usize = 8;
 
 const BUNDLED: &[(&str, &str)] = &[
     ("bundled/vale.ini", include_str!("styles/vale.ini")),
@@ -39,6 +37,12 @@ struct Settings {
     fields: &'static [&'static str],
 }
 
+#[derive(Clone)]
+struct Config {
+    arg: String,
+    files: Vec<String>,
+}
+
 struct Target<'a> {
     line: u64,
     field: &'static str,
@@ -48,7 +52,7 @@ struct Target<'a> {
 
 #[derive(Default)]
 struct Plugin {
-    config: Option<String>,
+    config: Option<Config>,
     cache: HashMap<String, Vec<Alert>>,
     checked: HashMap<u64, u64>,
     dirty: HashSet<u64>,
@@ -117,64 +121,40 @@ fn write_data(path: &str, data: &str, encoding: &str) -> Result<(), String> {
     .map_err(|e| e.message)
 }
 
-fn entries(place: &str, path: &str) -> Result<Vec<(String, bool)>, String> {
-    let raw = files::call(
-        "files.entries",
-        &json!({ "place": place, "path": path }).to_string(),
-    )?;
-    let listed: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-    let items = listed
-        .as_array()
-        .or_else(|| listed.get("entries").and_then(Value::as_array))
-        .cloned()
-        .unwrap_or_default();
-    Ok(items
+fn folder_holding(path: &str, content: &str) -> Option<String> {
+    let listed = call("files.list", json!({})).ok()?;
+    let folders = listed.get("folders")?.as_array()?;
+    folders
         .iter()
-        .filter_map(|e| {
-            let name = e.get("name").and_then(Value::as_str)?;
-            let folder = e.get("folder").and_then(Value::as_bool).unwrap_or(false);
-            Some((name.to_owned(), folder))
+        .filter_map(|f| f.get("folder")?.as_str())
+        .find(|&folder| {
+            call(
+                "files.read",
+                json!({ "folder": folder, "path": path, "encoding": "utf8" }),
+            )
+            .is_ok_and(|read| read.get("data").and_then(Value::as_str) == Some(content))
         })
-        .collect())
+        .map(str::to_owned)
 }
 
-fn copy_tree(path: &str, depth: usize, copied: &mut usize) -> Result<(), String> {
-    for (name, folder) in entries("vale", path)? {
-        let child = format!("{path}/{name}");
-        if folder {
-            if depth < COPY_DEPTH {
-                copy_tree(&child, depth + 1, copied)?;
-            }
-            continue;
-        }
-        *copied += 1;
-        if *copied > COPY_MOST {
-            return Err(t("too-many-files", &[&COPY_MOST.to_string()]));
-        }
-        write_data(
-            &format!("user/{child}"),
-            &read("vale", &child, "base64")?,
-            "base64",
-        )?;
-    }
-    Ok(())
-}
-
-fn prepare_config(config: &str) -> Result<String, String> {
+fn prepare_config(config: &str) -> Result<Config, String> {
     if config.is_empty() {
         for (path, text) in BUNDLED {
             write_data(path, text, "utf8")?;
         }
-        return Ok("${data}/bundled/vale.ini".to_owned());
+        return Ok(Config {
+            arg: "--config=${data}/bundled/vale.ini".to_owned(),
+            files: Vec::new(),
+        });
     }
     let path = vale::clean_path(config).ok_or_else(|| t("config-path", &[config]))?;
     let ini = read("vale", &path, "utf8")?;
-    let styles = vale::styles_path(&ini, &path).map_err(|_| t("styles-outside", &[config]))?;
-    write_data(&format!("user/{path}"), &ini, "utf8")?;
-    if let Some(styles) = styles {
-        copy_tree(&styles, 0, &mut 0)?;
-    }
-    Ok(format!("${{data}}/user/{path}"))
+    vale::styles_path(&ini, &path).map_err(|_| t("styles-outside", &[config]))?;
+    let folder = folder_holding(&path, &ini).ok_or_else(|| t("no-folder", &[config]))?;
+    Ok(Config {
+        arg: format!("--config=${{file:0}}/{path}"),
+        files: vec![folder],
+    })
 }
 
 fn read_lines(document: u64) -> Option<(Vec<Value>, u64)> {
@@ -205,7 +185,7 @@ fn read_lines(document: u64) -> Option<(Vec<Value>, u64)> {
     }
 }
 
-fn run_vale(texts: &[String], config: &str, level: &str) -> Result<Vec<Vec<Alert>>, String> {
+fn run_vale(texts: &[String], config: &Config, level: &str) -> Result<Vec<Vec<Alert>>, String> {
     let out = call(
         "programs.run",
         json!({
@@ -214,8 +194,9 @@ fn run_vale(texts: &[String], config: &str, level: &str) -> Result<Vec<Vec<Alert
                 "--output=JSON",
                 "--ext=.txt",
                 format!("--minAlertLevel={level}"),
-                format!("--config={config}")
+                config.arg
             ],
+            "files": config.files,
             "stdin": texts.join(vale::SEPARATOR),
             "timeout": RUN_TIMEOUT_MS
         }),

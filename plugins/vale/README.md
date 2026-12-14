@@ -6,6 +6,7 @@ Checks the style of your subtitles with [Vale](https://vale.sh), the prose linte
 - **When.** A moment after you stop typing, when a file opens, when a setting changes, and on **Check with Vale now**.
 - **Tags.** Override tags, `\N`, `\n` and `\h` are left out of the check, and each squiggle sits on the words Vale meant.
 - **What it skips.** Generated Lines, and comment Lines that hold karaoke templates, code, graphs or karaoke sources (Effect `template`, `code`, `mixin`, `graph` or `karaoke`), as well as Lines with Effect `fx`.
+- **Not skipped yet.** `.hss` karaoke blocks and included Lines are still checked: the Hikari API doesn't mark them yet ([#2349](https://github.com/altqx/hikari/issues/2349)).
 
 ## The bundled style set
 
@@ -22,7 +23,7 @@ Vale's spelling check is off, since subtitles are full of names. The Typos plugi
 
 In Settings › Plugins › Vale:
 
-- **Your .vale.ini.** Empty uses the bundled style set. Otherwise, the path of a `.vale.ini` inside a folder you choose, such as `.vale.ini`. HikariSub asks for that folder the first time. The `StylesPath` the file names must be inside the folder; the plugin copies the file and the styles into its own data folder for Vale to read. Run `vale sync` yourself first if the file names packages. A Project can set its own.
+- **Your .vale.ini.** Empty uses the bundled style set. Otherwise, the path of a `.vale.ini` inside a folder you choose, such as `.vale.ini`. HikariSub asks for that folder the first time. The `StylesPath` the file names must be inside the folder too. Vale reads both from there, read-only. Run `vale sync` yourself first if the file names packages. A Project can set its own.
 - **Show alerts from.** Suggestion, Warning or Error, Vale's `MinAlertLevel`. It replaces the one in your `.vale.ini`.
 - **Check.** Text and translation, Text, or Translation.
 
