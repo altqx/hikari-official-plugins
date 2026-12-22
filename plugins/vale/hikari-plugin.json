@@ -62,18 +62,18 @@
           },
           "windows-x64": {
             "download": {
-              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Windows_64-bit.zip",
-              "sha256": "414c2baf39a70fa38c326bc39bc9b34c5aa78aa2a0e1bb28750ea5ff0bbe4aba",
-              "size": 14985256,
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.26.0/vale_3.26.0_Windows_64-bit.zip",
+              "sha256": "c42f4b413aa29b6b36fa4e3ac0c18322588a54ac860db4c84b8255997f7d1ec2",
+              "size": 13364281,
               "archive": "zip",
               "entry": "vale.exe"
             }
           },
           "windows-arm64": {
             "download": {
-              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Windows_arm64.zip",
-              "sha256": "521bcc94fd626ab885331c3a4ff5f2bcd219b2c5fa6b2ed7f782bdf6204f1277",
-              "size": 13737850,
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.26.0/vale_3.26.0_Windows_arm64.zip",
+              "sha256": "673b27eea6e70ad25f99c5687b63c987a72a5ceadc6c9e730da50df6ba1fb022",
+              "size": 12511016,
               "archive": "zip",
               "entry": "vale.exe"
             }
