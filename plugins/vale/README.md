@@ -30,7 +30,7 @@ In Settings › Plugins › Vale:
 ## Needs
 
 - **Runs a program.** HikariSub downloads Vale 3.31.0 (3.26.0 on Windows) for your computer from its GitHub release when you install the plugin, checks it against the hash in the manifest, and runs it in HikariSub's sandbox.
-- **Windows gets Vale 3.26.0,** because Vale 3.27 and newer for Windows can't start in the sandbox. The bundled styles give the same alerts with both. In your own setup, styles made for a newer Vale don't work there: with the current Harper package, Vale stops with an error and shows no alerts.
+- **Windows gets Vale 3.26.0,** because Vale 3.27 and newer for Windows can't start in the sandbox. Styles in your own setup that need a newer Vale, like the current Harper, don't work there yet: Vale then stops and gives no alerts, and the plugin names the file.
 - **No internet when it runs.** Vale gets no network access, and the plugin downloads no styles; your subtitles never leave your computer.
 - **Starts with HikariSub.** It uses a timer to check again a moment after you stop typing.
 - **Your Vale folder,** read-only, and only when you set a `.vale.ini`.

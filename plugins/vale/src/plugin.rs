@@ -6,7 +6,7 @@ use hikari_plugin_api::{
     timers,
 };
 
-use crate::vale::{self, Alert};
+use crate::vale::{self, Alert, Failure};
 
 const DEBOUNCE_MS: u32 = 750;
 const PAGE: usize = 5_000;
@@ -185,7 +185,14 @@ fn read_lines(document: u64) -> Option<(Vec<Value>, u64)> {
     }
 }
 
-fn run_vale(texts: &[String], config: &Config, level: &str) -> Result<Vec<Vec<Alert>>, String> {
+fn failure_text(failure: &Failure) -> String {
+    match &failure.place {
+        Some((file, line)) => t("stopped-at", &[file, &line.to_string(), &failure.why]),
+        None => t("failed", &[&failure.why]),
+    }
+}
+
+fn run_vale(texts: &[String], config: &Config, level: &str) -> Result<Vec<Vec<Alert>>, Failure> {
     let out = call(
         "programs.run",
         json!({
@@ -201,7 +208,7 @@ fn run_vale(texts: &[String], config: &Config, level: &str) -> Result<Vec<Vec<Al
             "timeout": RUN_TIMEOUT_MS
         }),
     )
-    .map_err(|e| e.message)?;
+    .map_err(|e| Failure::from(e.message))?;
     let text = |key: &str| out.get(key).and_then(Value::as_str).unwrap_or("");
     let exit = out.get("exitCode").and_then(Value::as_i64).unwrap_or(-1);
     vale::read_run(exit, text("stdout"), text("stderr"), texts)
@@ -296,11 +303,12 @@ impl Plugin {
         }
     }
 
-    fn report(&mut self, why: String, asked: bool) -> Result<(), ()> {
-        if asked || self.last_error.as_ref() != Some(&why) {
-            notify_warning(asked, &t("failed", &[&why]));
+    fn report(&mut self, failure: &Failure, asked: bool) -> Result<(), ()> {
+        let text = failure_text(failure);
+        if asked || self.last_error.as_ref() != Some(&text) {
+            notify_warning(asked, &text);
         }
-        self.last_error = Some(why);
+        self.last_error = Some(text);
         Err(())
     }
 
@@ -310,7 +318,7 @@ impl Plugin {
             Some(config) => config.clone(),
             None => match prepare_config(&settings.config) {
                 Ok(config) => self.config.insert(config).clone(),
-                Err(why) => return self.report(why, asked),
+                Err(why) => return self.report(&why.into(), asked),
             },
         };
         let Some((lines, revision)) = read_lines(document) else {
@@ -353,7 +361,7 @@ impl Plugin {
         for chunk in vale::chunks(&missing, STDIN_CHUNK) {
             match run_vale(chunk, &config, settings.level) {
                 Ok(found) => self.cache.extend(chunk.iter().cloned().zip(found)),
-                Err(why) => return self.report(why, asked),
+                Err(failure) => return self.report(&failure, asked),
             }
         }
 
