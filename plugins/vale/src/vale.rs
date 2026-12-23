@@ -96,6 +96,41 @@ pub fn chunks(texts: &[String], max_bytes: usize) -> Vec<&[String]> {
     out
 }
 
+/// Why Vale gave no alerts, and the style or config file and line it stopped at, if any.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Failure {
+    pub why: String,
+    pub place: Option<(String, u64)>,
+}
+
+impl From<String> for Failure {
+    fn from(why: String) -> Self {
+        Self { why, place: None }
+    }
+}
+
+/// The error Vale prints as JSON: a style file is named with its style, such as `Harper/APart.yml`.
+fn read_failure(output: &str) -> Option<Failure> {
+    let failed: Value = serde_json::from_str(output).ok()?;
+    failed.get("Code")?;
+    let text = failed.get("Text").and_then(Value::as_str).unwrap_or("");
+    let why = text.lines().next().unwrap_or("");
+    let path = failed.get("Path").and_then(Value::as_str).unwrap_or("");
+    let line = failed.get("Line").and_then(Value::as_u64).unwrap_or(0);
+    let mut names = path.rsplit(['/', '\\']);
+    let file = names.next().unwrap_or("");
+    let place = match names.next() {
+        Some(style) if file.ends_with(".yml") || file.ends_with(".yaml") => {
+            format!("{style}/{file}")
+        }
+        _ => file.to_owned(),
+    };
+    Some(Failure {
+        why: why.trim_end_matches('.').to_owned(),
+        place: (!place.is_empty() && line > 0).then_some((place, line)),
+    })
+}
+
 /// Reads `vale --output=JSON` run on `texts` joined by [`SEPARATOR`]: the alerts of each text,
 /// in character columns. Alerts that leave their text are dropped.
 pub fn read_run(
@@ -103,26 +138,19 @@ pub fn read_run(
     stdout: &str,
     stderr: &str,
     texts: &[String],
-) -> Result<Vec<Vec<Alert>>, String> {
-    let parsed: Option<Value> = serde_json::from_str(stdout).ok();
-    if let Some(failed) = &parsed
-        && failed.get("Code").is_some()
-    {
-        let why = failed.get("Text").and_then(Value::as_str).unwrap_or("");
-        return Err(why.to_owned());
+) -> Result<Vec<Vec<Alert>>, Failure> {
+    if let Some(failure) = read_failure(stdout).or_else(|| read_failure(stderr)) {
+        return Err(failure);
     }
-    let files = match parsed {
-        Some(Value::Object(files)) if matches!(exit_code, 0 | 1) => files,
+    let files = match serde_json::from_str(stdout) {
+        Ok(Value::Object(files)) if matches!(exit_code, 0 | 1) => files,
         _ => {
-            let why = serde_json::from_str::<Value>(stderr)
-                .ok()
-                .and_then(|v| v.get("Text")?.as_str().map(str::to_owned))
-                .unwrap_or_else(|| stderr.trim().to_owned());
-            return Err(if why.is_empty() {
+            let why = stderr.trim();
+            return Err(Failure::from(if why.is_empty() {
                 format!("exit code {exit_code}")
             } else {
-                why
-            });
+                why.to_owned()
+            }));
         }
     };
     let lengths: Vec<usize> = texts.iter().map(|t| t.chars().count()).collect();
@@ -305,7 +333,7 @@ mod tests {
     }
 
     #[test]
-    fn vale_levels_become_problem_severities_and_runtime_errors_are_errors() {
+    fn vale_levels_become_problem_severities_and_errors_name_their_file() {
         assert_eq!(
             ["error", "warning", "suggestion", ""].map(severity),
             ["error", "warning", "info", "info"]
@@ -318,8 +346,20 @@ mod tests {
                 "",
                 &texts
             ),
-            Err("path 'x' does not exist".to_owned())
+            Err("path 'x' does not exist".to_owned().into())
         );
+        for (path, place) in [
+            ("/vale/styles/Harper/APart.yml", "Harper/APart.yml"),
+            (r"C:\\vale\\styles\\Harper\\APart.yml", "Harper/APart.yml"),
+            ("/vale/.vale.ini", ".vale.ini"),
+        ] {
+            let error = format!(
+                r#"{{"Line": 12, "Path": "{path}", "Text": "has invalid keys: 'setup'", "Code": "E201", "Span": 1}}"#
+            );
+            let failure = read_run(2, "", &error, &texts).expect_err("Vale stopped");
+            assert_eq!(failure.why, "has invalid keys: 'setup'");
+            assert_eq!(failure.place, Some((place.to_owned(), 12)));
+        }
         assert_eq!(read_run(0, "{}", "", &texts), Ok(vec![Vec::new()]));
     }
 }
