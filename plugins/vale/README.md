@@ -5,8 +5,7 @@ Checks the style of your subtitles with [Vale](https://vale.sh), the prose linte
 - **What it marks.** Each Vale alert in a Line's text and translation shows in the Problems list, as a squiggle under the words in the line editor and as a mark in the Grid. Vale's errors are errors, its warnings are warnings, and its suggestions are information.
 - **When.** A moment after you stop typing, when a file opens, when a setting changes, and on **Check with Vale now**.
 - **Tags.** Override tags, `\N`, `\n` and `\h` are left out of the check, and each squiggle sits on the words Vale meant.
-- **What it skips.** Generated Lines, and comment Lines that hold karaoke templates, code, graphs or karaoke sources (Effect `template`, `code`, `mixin`, `graph` or `karaoke`), as well as Lines with Effect `fx`.
-- **Not skipped yet.** `.hss` karaoke blocks and included Lines are still checked: the Hikari API doesn't mark them yet ([#2349](https://github.com/altqx/hikari/issues/2349)).
+- **What it skips.** Karaoke Lines, generated Lines, karaoke templates and graphs, group names, and Lines included from another `.hss` file.
 
 ## The bundled style set
 

@@ -167,7 +167,7 @@ fn read_lines(document: u64) -> Option<(Vec<Value>, u64)> {
                 "document": document,
                 "offset": lines.len(),
                 "limit": PAGE,
-                "fields": ["text", "translation", "comment", "effect", "generatedFrom"]
+                "fields": ["text", "translation", "effect", "kind", "includedFrom"]
             }),
         )
         .ok()?;
