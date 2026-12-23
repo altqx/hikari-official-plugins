@@ -3,8 +3,6 @@ use serde::Serialize;
 
 pub const SEPARATOR: &str = "\n\n";
 
-const SKIPPED_EFFECTS: &[&str] = &["template", "code", "mixin", "karaoke", "graph", "fx"];
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Alert {
     pub from: usize,
@@ -26,23 +24,15 @@ pub struct Problem {
 }
 
 pub fn is_checked(line: &Value) -> bool {
-    if line.get("generatedFrom").is_some_and(|v| !v.is_null()) {
-        return false;
-    }
-    let effect = line.get("effect").and_then(Value::as_str).unwrap_or("");
-    let first = effect
-        .split_whitespace()
-        .next()
-        .unwrap_or("")
-        .to_ascii_lowercase();
-    let comment = line
-        .get("comment")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
-    if first == "fx" {
-        return false;
-    }
-    !(comment && SKIPPED_EFFECTS.contains(&first.as_str()))
+    let text = |field: &str| line.get(field).and_then(Value::as_str);
+    let is_karaoke_source =
+        text("effect").is_some_and(|e| e.trim().eq_ignore_ascii_case("karaoke"));
+    text("includedFrom").is_none()
+        && match text("kind") {
+            Some("line") => true,
+            Some("comment") => !is_karaoke_source,
+            _ => false,
+        }
 }
 
 /// One space per character for each override block and each `\N`, `\n` and `\h`,
@@ -265,6 +255,18 @@ pub fn styles_path(ini: &str, config: &str) -> Result<Option<String>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_files_own_lines_and_comments_are_checked() {
+        let line = |kind: &str, from: Value, effect: &str| serde_json::json!({ "kind": kind, "includedFrom": from, "effect": effect });
+        let own = |kind| line(kind, Value::Null, "");
+        assert!(is_checked(&own("line")) && is_checked(&own("comment")));
+        for kind in ["karaoke", "karaoke_part", "generated", "template", "group"] {
+            assert!(!is_checked(&own(kind)), "{kind}");
+        }
+        assert!(!is_checked(&line("line", "op.hss".into(), "")));
+        assert!(!is_checked(&line("comment", Value::Null, "karaoke")));
+    }
 
     #[test]
     fn alerts_map_to_their_line_and_utf16_range_with_tags_blanked() {
