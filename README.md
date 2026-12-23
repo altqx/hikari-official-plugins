@@ -12,6 +12,7 @@ The plugins HikariSub's own team writes for [HikariSub](https://github.com/altqx
 | Glossary | `hikarisub.glossary` | Flags the terms a team avoids as problems, with the preferred term as a quick fix. In progress ([#1227](https://github.com/altqx/hikari/issues/1227)). |
 | ASS tags | `hikarisub.ass-tags` | Completes `\fad(` lengths and `\fn` fonts in the line editor and explains the tag under the pointer. In progress ([#1227](https://github.com/altqx/hikari/issues/1227)). |
 | Typos | `hikarisub.typos` | Marks common misspellings in the text and translation with [typos-lsp](https://github.com/tekumara/typos-lsp) and offers the correction as a quick fix. In progress ([#1227](https://github.com/altqx/hikari/issues/1227)). |
+| Vale | `hikarisub.vale` | Checks the style of the text and translation with [Vale](https://vale.sh) and lists its alerts as problems. In progress ([#1459](https://github.com/altqx/hikari/issues/1459)). |
 
 ## Layout
 

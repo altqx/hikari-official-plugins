@@ -1,0 +1,103 @@
+{
+  "id": "hikarisub.vale",
+  "name": "Vale",
+  "version": "1.0.0",
+  "api": 1,
+  "wasm": "plugin.wasm",
+  "tier": "restricted",
+  "authors": ["altqx"],
+  "summary": "Checks the style of your subtitles with Vale and lists what it finds as problems.",
+  "description": "Runs Vale, the prose linter, on each Line's text and translation. Every alert shows in the Problems list, as a squiggle in the line editor and as a mark in the Grid, as an error, a warning or information. It comes with a small style set for subtitles, or uses your own .vale.ini and styles. Override tags are left out of the check. Nothing leaves your computer.",
+  "license": "MIT",
+  "homepage": "https://github.com/altqx/hikari-official-plugins/tree/main/plugins/vale",
+  "publicKey": "RWQwy4ukzuuZw1Rmfuf/pEwiEwWJhmXWHE8xGwRY6bWV/DRGBz3PbmYK",
+  "permissions": {
+    "programs": "Runs Vale, a style checker, on the text you edit.",
+    "background": "Checks again a moment after you stop typing.",
+    "files": [
+      {"id": "vale", "title": "Vale folder", "writable": false,
+       "reason": "Reads your own .vale.ini and its styles, when you name one in the plugin's settings."}
+    ]
+  },
+  "contributes": {
+    "commands": [
+      {"id": "check", "title": "Check with Vale now"}
+    ],
+    "settings": [
+      {"id": "config", "title": "Your .vale.ini", "type": "string", "default": "",
+       "description": "Empty: the bundled style set. Otherwise the path of a .vale.ini inside your Vale folder, such as “.vale.ini”. HikariSub asks for the folder the first time. The StylesPath it names must be inside that folder."},
+      {"id": "min-alert-level", "title": "Show alerts from", "type": "choice",
+       "options": [{"value": "suggestion", "title": "Suggestion"}, {"value": "warning", "title": "Warning"},
+                   {"value": "error", "title": "Error"}],
+       "default": "suggestion",
+       "description": "Vale's MinAlertLevel. It replaces the one in your .vale.ini."},
+      {"id": "fields", "title": "Check", "type": "choice",
+       "options": [{"value": "both", "title": "Text and translation"}, {"value": "text", "title": "Text"},
+                   {"value": "translation", "title": "Translation"}],
+       "default": "both"}
+    ],
+    "programs": [
+      {
+        "id": "vale",
+        "title": "Vale",
+        "network": false,
+        "platforms": {
+          "linux-x64": {
+            "download": {
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Linux_64-bit.tar.gz",
+              "sha256": "78a1eb4c3ba135e90867cad31d4c3833aa14fb996a1ac1c8c15b1bdadf95c407",
+              "size": 14751108,
+              "archive": "tar.gz",
+              "entry": "vale"
+            }
+          },
+          "linux-arm64": {
+            "download": {
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Linux_arm64.tar.gz",
+              "sha256": "629043e627a97d05001d1a81bf5dde2b8aa338428d126b233c070273a4f61be0",
+              "size": 13600244,
+              "archive": "tar.gz",
+              "entry": "vale"
+            }
+          },
+          "windows-x64": {
+            "download": {
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Windows_64-bit.zip",
+              "sha256": "414c2baf39a70fa38c326bc39bc9b34c5aa78aa2a0e1bb28750ea5ff0bbe4aba",
+              "size": 14985256,
+              "archive": "zip",
+              "entry": "vale.exe"
+            }
+          },
+          "windows-arm64": {
+            "download": {
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Windows_arm64.zip",
+              "sha256": "521bcc94fd626ab885331c3a4ff5f2bcd219b2c5fa6b2ed7f782bdf6204f1277",
+              "size": 13737850,
+              "archive": "zip",
+              "entry": "vale.exe"
+            }
+          },
+          "macos-x64": {
+            "download": {
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_macOS_64-bit.tar.gz",
+              "sha256": "a8bd4e7a1fd1c812d07b77f96c45939b9df1d2b5230ff8ec7bf9cbafe579593e",
+              "size": 14932961,
+              "archive": "tar.gz",
+              "entry": "vale"
+            }
+          },
+          "macos-arm64": {
+            "download": {
+              "url": "https://github.com/errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_macOS_arm64.tar.gz",
+              "sha256": "4571cb8807e5fd5e008f1ac2c57ef390c699dd73936024328383952e8fc37e20",
+              "size": 14053986,
+              "archive": "tar.gz",
+              "entry": "vale"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

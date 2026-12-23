@@ -1,0 +1,15 @@
+extends: substitution
+message: "Use '%s' instead of '%s'; a subtitle has little room."
+level: suggestion
+ignorecase: true
+swap:
+  a large number of: many
+  are able to: can
+  at this point in time: now
+  due to the fact that: because
+  for the purpose of: for
+  in order to: to
+  in spite of the fact that: although
+  in the event that: if
+  is able to: can
+  with regard to: about
